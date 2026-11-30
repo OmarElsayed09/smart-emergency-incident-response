@@ -498,12 +498,11 @@ if generate_button:
                 "Action plan generated. Human review is now required."
             )
 
-        except Exception as e:
-
-            st.error(
-                f"An error occurred during execution: {e}"
-            )
-
+        except Exception as error:
+            if getattr(error, "status_code", None) == 401:
+                st.error("Groq rejected the configured API key. Update GROQ_API_KEY in your local .env and restart.")
+            else:
+                st.error("The simulation could not complete. Check the local service logs and retry.")
             st.stop()
 
 

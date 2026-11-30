@@ -33,7 +33,6 @@ def _parse_json_response(raw_text: str) -> dict:
 
 
 def evidence_verifier(state: dict) -> dict:
-    llm = get_llm(temperature=0.0)
     trace = []
 
     prompt = f"""
@@ -70,10 +69,15 @@ Approved procedures:
 {state.get('procedures')}
 """
 
-    response = llm.invoke(prompt)
-    review = _parse_json_response(response.content)
+    try:
+        if state.get("procedures_found") is not True:
+            raise ValueError("No retrieved procedures available")
+        response = get_llm(temperature=0.0).invoke(prompt)
+        review = _parse_json_response(response.content)
+    except Exception:
+        review = {}
 
-    evidence_check_ok = bool(review.get("evidence_check_ok", False))
+    evidence_check_ok = review.get("evidence_check_ok") is True
     evidence_summary = str(review.get("evidence_summary", "")).strip()
     unsupported_claims = str(review.get("unsupported_claims", "")).strip()
     evidence_notes = str(review.get("evidence_notes", "")).strip()

@@ -13,10 +13,6 @@ def human_approval_agent(state: dict) -> dict:
     # Read exactly what came from the UI / previous state
     raw_status = state.get("approval_status", "pending")
 
-    print("\n========== HUMAN APPROVAL DEBUG ==========")
-    print("RAW APPROVAL STATUS:", repr(raw_status))
-    print("RAW REVIEW COMMENTS:", repr(state.get("review_comments", "")))
-
     approval_status = str(raw_status).strip().lower()
 
     # Validate approval status
@@ -32,18 +28,23 @@ def human_approval_agent(state: dict) -> dict:
     ).strip()
 
     # Approval is granted ONLY when explicitly approved
-    approval_granted = approval_status == "approved"
+    approval_granted = (approval_status == "approved" and
+                        state.get("safety_ok") is True and
+                        state.get("evidence_check_ok") is True)
 
     # Human approval is always required
     human_approval_required = True
 
     # Build approval note
-    if approval_status == "approved":
+    if approval_granted:
 
         approval_note = (
             "Human approval granted. "
-            "The simulation has been approved for review only; no operational dispatch is authorized."
+            "Review checks passed in this simulation; no real dispatch is authorized."
         )
+
+    elif approval_status == "approved":
+        approval_note = "Human approval recorded, but safety or evidence checks did not pass."
 
     elif approval_status == "rejected":
 
@@ -73,10 +74,6 @@ def human_approval_agent(state: dict) -> dict:
         f"status={approval_status}, "
         f"granted={approval_granted}"
     )
-
-    print("FINAL APPROVAL STATUS:", approval_status)
-    print("APPROVAL GRANTED:", approval_granted)
-    print("==========================================\n")
 
     return {
         "approval_status": approval_status,

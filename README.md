@@ -683,3 +683,7 @@ Real-world deployment would require extensive validation, reliable data sources,
 ## Screenshot
 
 ![Simulated incident response workflow](docs/screenshot.png)
+
+## Review behavior
+
+Missing procedures, unavailable or ambiguous safety verdicts, and non-boolean evidence approvals block simulated authorization. Run the repository tests to reproduce the review checks. The recent live attempt stopped at the first model call because Groq rejected the configured key.

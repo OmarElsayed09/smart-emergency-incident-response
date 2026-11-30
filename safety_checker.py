@@ -6,6 +6,8 @@ decision is proportional to the severity (e.g. a "critical" incident
 should not be handled with a single unit only). If an issue is found,
 it flags it instead of stopping the system.
 """
+import re
+
 from llm import get_llm
 
 
@@ -37,7 +39,6 @@ def safety_checker(state: dict) -> dict:
 
     # Additional LLM-based review of the decision text itself (optional,
     # but adds a second safety layer)
-    llm = get_llm(temperature=0.0)
     review_prompt = f"""
 Review the following decision from a safety standpoint only, and answer with
 one word: "safe" or "unsafe", plus a very short reason if unsafe.
@@ -45,13 +46,17 @@ one word: "safe" or "unsafe", plus a very short reason if unsafe.
 Decision:
 {state.get('decision')}
 """
-    review = llm.invoke(review_prompt).content.strip()
-
-    if "unsafe" in review.lower():
+    try:
+        review = get_llm(temperature=0.0).invoke(review_prompt).content.strip()
+    except Exception:
+        review = ""
+    # Only a recognizable affirmative result can pass. Missing, ambiguous or
+    # unavailable model output must not authorize an emergency simulation.
+    if re.fullmatch(r"safe[.]?", review, re.IGNORECASE) is None:
         safety_ok = False
-        issues.append(f"AI review: {review}")
+        issues.append("AI safety review was unsafe, unavailable, or unclear.")
 
-    safety_notes = "Everything checks out and complies with protocol." if safety_ok else " | ".join(issues)
+    safety_notes = "Automated checks passed; independent human review is still required." if safety_ok else " | ".join(issues)
 
     trace.append(
         f"Safety Checker: {'verification passed' if safety_ok else 'issues detected and flagged'}"

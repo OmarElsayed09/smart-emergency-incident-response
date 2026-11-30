@@ -76,15 +76,16 @@ def knowledge_rag(state: dict) -> dict:
         results = vectorstore.similarity_search(query, k=3)
         procedures_text = "\n\n---\n\n".join(doc.page_content for doc in results)
 
-        if not procedures_text.strip():
-            procedures_text = "No specific procedures found for this incident type; follow the general emergency protocol."
-
-        trace.append("Knowledge RAG: successfully retrieved relevant procedures")
+        procedures_found = bool(procedures_text.strip())
+        if not procedures_found:
+            procedures_text = "No relevant procedures were retrieved; independent review is required."
+        trace.append("Knowledge RAG: retrieved procedures" if procedures_found else "Knowledge RAG: no procedures retrieved")
 
     except Exception as e:
         # Even if RAG fails for any reason, the system continues with a
         # generic fallback instead of crashing entirely.
-        procedures_text = "Could not access the procedures knowledge base; follow the basic general emergency protocol."
-        trace.append(f"Knowledge RAG: an error occurred ({str(e)[:80]}) - used a generic fallback procedure")
+        procedures_found = False
+        procedures_text = "The procedures knowledge base is unavailable; independent review is required."
+        trace.append("Knowledge RAG: procedures unavailable")
 
-    return {"procedures": procedures_text, "trace": trace}
+    return {"procedures": procedures_text, "procedures_found": procedures_found, "trace": trace}

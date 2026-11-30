@@ -27,6 +27,7 @@ class IncidentState(TypedDict, total=False):
 
     # Output of Knowledge RAG
     procedures: str  # Retrieved procedures from the knowledge base
+    procedures_found: bool
 
     # Output of Resource Agent
     resources: dict  # {"ambulance_units": .., "fire_units": .., "eta_minutes": ..}
