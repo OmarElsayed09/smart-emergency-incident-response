@@ -687,3 +687,15 @@ Real-world deployment would require extensive validation, reliable data sources,
 ## Review behavior
 
 Missing procedures, unavailable or ambiguous safety verdicts, and non-boolean evidence approvals block simulated authorization. Run the repository tests to reproduce the review checks. The recent live attempt stopped at the first model call because Groq rejected the configured key.
+
+## Review guide — Inspect a simulated decision before approval
+
+Use a fictional incident in the offline tests. Reject the proposed action and inspect the final state.
+
+The graph separates retrieval, review and human approval. A missing procedure must stop the simulation. No dispatch or operational use.
+
+**Next experiment** — Test timeouts and repeated approvals with simulated services.
+
+[Omar Elsayed](https://github.com/OmarElsayed09) · [Portfolio and contact](https://omar-elsayed-portfolio.vercel.app/#contact)
+
+Check the license terms for the code, datasets and models separately before redistribution.
