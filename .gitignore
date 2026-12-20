@@ -8,3 +8,12 @@ __pycache__/
 .pytest_cache/
 vectorstore/
 .streamlit/secrets.toml
+
+# Local configuration and generated files
+*.log
+*.db
+*.sqlite*
+*.pem
+*.key
+node_modules/
+.next/
